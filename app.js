@@ -9,6 +9,7 @@ const passport = require("passport");
 const logger = require("./src/config/logger");
 const { connectDB } = require("./src/config/database");
 const { connectRedis } = require("./src/config/redis");
+const { sessionStore } = require("./src/config/session");
 
 // Initialize Express app
 const app = express();
@@ -19,7 +20,7 @@ app.use(helmet());
 // Cors middleware
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3000", // Adjust this to your frontend URL
+    origin: process.env.FRONTEND_URL || "http://localhost:3000",
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization", "X-API-Key"],
@@ -45,7 +46,7 @@ if (process.env.NODE_ENV === "development") {
 // Session middleware
 app.use(
   session({
-    // store: sessionStorage,
+    store: sessionStore,
     secret: process.env.SESSION_SECRET,
     resave: false,
     name: "sessionId",

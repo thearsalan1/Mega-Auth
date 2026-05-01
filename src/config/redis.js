@@ -1,20 +1,26 @@
 const redis = require("redis");
 const logger = require("./logger");
 
-const redisClient = redis.createClient({
+const clientConfig = {
   socket: {
     host: process.env.REDIS_HOST || "localhost",
-    port: process.env.REDIS_PORT || 6379,
+    port: parseInt(process.env.REDIS_PORT, 10) || 6379,
     reconnectStrategy: (retries) => {
       if (retries > 10) {
-        logger.error("Redis:Max reconnection attempts reached");
+        logger.error("Redis: Max reconnection attempts reached");
         return new Error("Redis connection error");
       }
       return Math.min(retries * 100, 10000);
     },
   },
-  password: process.env.REDIS_PASSWORD || undefined,
-});
+};
+
+// Password sirf tab add karo jab genuinely set ho
+if (process.env.REDIS_PASSWORD && process.env.REDIS_PASSWORD.trim() !== "") {
+  clientConfig.password = process.env.REDIS_PASSWORD;
+}
+
+const redisClient = redis.createClient(clientConfig);
 
 redisClient.on("error", (err) => {
   logger.error("Redis Client Error:", err);
